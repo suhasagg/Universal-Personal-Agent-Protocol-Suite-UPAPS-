@@ -49,9 +49,6 @@ Follow the deployment guide to configure separate read and ingest tokens and lau
 - [TypeScript envelope example](sdk/typescript/index.ts) and [Go envelope example](sdk/go/envelope.go): wire-format helpers, not authenticated remote SDKs.
 - [Conformance tests](tests/test_engine.py): shape validation, role restrictions, isolation, expiry and revocation, budget reservation, idempotency, outcome verification, recovery, feedback and governed improvement proposals.
 
-## Important limitations
-
-No verified live third-party connection, full Poppy/A2A/AP2 lifecycle integration, OAuth server, live payment processing, automated negotiation, deployed distributed journey execution, GraphRAG or production security certification. The aggregate dashboard was tested locally at the HTTP boundary; PostgreSQL, Compose and Kubernetes were not exercised in this environment. Operator identity is supplied by the trusted embedding application and not established by the reference engine. Demo operator approvals are synthetic; a real product must authenticate real humans independently and never let the model approve its own actions. The reviewed improvement proposal is data only, not an automatic code or model update.
 
 ## Roadmap
 
