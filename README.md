@@ -2,7 +2,7 @@
 
 Independent experimental draft for personal-agent journey coordination: 15 protocol domains, 26 operation types, a deterministic Python reference runtime, and 20 synthetic industry journeys. Designed to complement, not replace, Poppy, MCP, A2A and AP2.
 
-**Status: 0.1 local reference implementation.** No official affiliation with Meta, Sierra, Adobe or other vendors; no claim of live Muse compatibility, production deployment or protocol certification. All service interactions, receipts and operator decisions in the demo are synthetic. AI-assisted implementation and documentation.
+**Status: 0.2 reference implementation with bounded interoperability adapters and distributed telemetry templates.** No official affiliation with Meta, Sierra, Adobe or other vendors; no claim of live Muse compatibility, production deployment or protocol certification. All service interactions, receipts and operator decisions in the demo are synthetic. AI-assisted implementation and documentation.
 
 ## Why this project?
 
@@ -26,7 +26,20 @@ See the [draft specification](specifications/README.md) for all 15 domains, oper
 
 ## System design
 
-See [architecture and roadmap](architecture/README.md) for the proposed data flow, transaction boundaries, trust and consent model, idempotency, failure behavior, privacy limitations and production deployment design. The reference uses SQLite and an in-process local client; the proposed distributed architecture is not yet implemented.
+See [architecture and roadmap](architecture/README.md) for transaction boundaries, trust/consent semantics and failure behavior. The original journey engine remains SQLite-local. Version 0.2 adds a separate durable metrics queue, PostgreSQL worker backend and deployment templates.
+
+## Interoperability and dashboard (0.2)
+
+- [Provider interfaces](integrations/README.md): Meta Model API draft planning, restricted Poppy discovery, MCP SDK capability listing, A2A card discovery, and AP2 offline claim consistency review. Operator-configured network access is explicit and no external task/payment execution is included.
+- [Deployment and dashboard](deployment/README.md): typed event API, worker, aggregate UI, SQLite-local mode and PostgreSQL/Compose/Kubernetes configuration.
+- [Adapter tests](tests/test_adapters.py), [telemetry tests](tests/test_telemetry.py): fixture transport contracts, actual in-memory MCP SDK session, queue deduplication and concurrent workers, dashboard authorization and HTTP API, optional dedicated PostgreSQL contract test.
+
+Quick local telemetry:
+```sh
+python -m upaps.telemetry seed
+python -m upaps.telemetry drain
+```
+Follow the deployment guide to configure separate read and ingest tokens and launch the dashboard.
 
 ## Ecosystem and reference applications
 
@@ -38,15 +51,15 @@ See [architecture and roadmap](architecture/README.md) for the proposed data flo
 
 ## Important limitations
 
-No external API adapters, OAuth server, live payment processing, automated negotiation, distributed infrastructure, deployed dashboard, GraphRAG or production security certification. Operator identity is supplied by the trusted embedding application and not established by the reference engine. Demo operator approvals are synthetic; a real product must authenticate real humans independently and never let the model approve its own actions. The reviewed improvement proposal is data only, not an automatic code or model update.
+No verified live third-party connection, full Poppy/A2A/AP2 lifecycle integration, OAuth server, live payment processing, automated negotiation, deployed distributed journey execution, GraphRAG or production security certification. The aggregate dashboard was tested locally at the HTTP boundary; PostgreSQL, Compose and Kubernetes were not exercised in this environment. Operator identity is supplied by the trusted embedding application and not established by the reference engine. Demo operator approvals are synthetic; a real product must authenticate real humans independently and never let the model approve its own actions. The reviewed improvement proposal is data only, not an automatic code or model update.
 
 ## Roadmap
 
 1. Stabilize and independently review the draft message and state transition semantics.
 2. Add cross-language conformance vectors and mutually authenticated transport.
-3. Build supported provider integrations in consent-controlled test environments.
-4. Add durable distributed workflow and tenant isolation, validated by fault-injection testing.
-5. Introduce aggregate journey metrics and an operator review dashboard.
-6. Demonstrate supported Muse integration only after provider-specific validation.
+3. Validate the restricted provider adapters on independently authorized live test endpoints and add standards-compliant authenticated lifecycle operations.
+4. Validate PostgreSQL deployment in CI and extend durable execution to distributed journey state.
+5. Extend aggregate observability with privacy-reviewed instrumentation and retention.
+6. Demonstrate supported consumer-facing Muse integration only after provider-specific validation.
 
 Official ecosystem references: [Poppy 1.0](https://sierra.ai/blog/releasing-poppy), [Muse Code SDK](https://github.com/meta-models/muse-code-sdk). Their specifications remain authoritative for their own systems.

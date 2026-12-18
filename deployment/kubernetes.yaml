@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upaps-dashboard
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: upaps-dashboard}
+  template:
+    metadata:
+      labels: {app: upaps-dashboard}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: dashboard
+          image: upaps:0.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 8080}
+          env:
+            - name: UPAPS_TELEMETRY_DSN
+              valueFrom: {secretKeyRef: {name: upaps-telemetry-config, key: dsn}}
+            - name: UPAPS_DASHBOARD_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: upaps-telemetry-config, key: read-token}}
+            - name: UPAPS_TELEMETRY_INGEST_TOKEN
+              valueFrom: {secretKeyRef: {name: upaps-telemetry-config, key: ingest-token}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: upaps-dashboard
+spec:
+  selector: {app: upaps-dashboard}
+  type: ClusterIP
+  ports:
+    - {port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upaps-telemetry-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: upaps-telemetry-worker}
+  template:
+    metadata:
+      labels: {app: upaps-telemetry-worker}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: upaps:0.2.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "upaps.telemetry", "worker"]
+          env:
+            - name: UPAPS_TELEMETRY_DSN
+              valueFrom: {secretKeyRef: {name: upaps-telemetry-config, key: dsn}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}

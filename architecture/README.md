@@ -14,7 +14,7 @@ flowchart TD
   R --> L
 ```
 
-No component sends network requests, executes arbitrary code, connects to consumer accounts or issues payments. The caller is responsible for establishing the principal outside the message envelope. The sample process intentionally has direct access to both roles and must not be exposed as a service.
+The original journey core does not send network requests, execute arbitrary code, connect to consumer accounts or issue payments. Version 0.2 adds separately invoked operator interoperability adapters with limited draft/metadata functions; the workflow engine cannot invoke these. The caller is responsible for establishing the principal outside the message envelope. The sample process intentionally has direct access to both roles and must not be exposed as a service.
 
 ## Boundaries and persistence
 
@@ -31,14 +31,14 @@ No component sends network requests, executes arbitrary code, connects to consum
 |---|---|---|
 | Workflow | local transactions | Durable Temporal workflows; explicit user approval activities |
 | Data | SQLite | PostgreSQL tenant-scoped schema, migrations and isolation tests |
-| Event bus | local counters | Kafka transactional outbox with consumer deduplication |
+| Event bus | local counters plus separate PostgreSQL/SQLite aggregate event queue | Kafka transactional outbox with consumer deduplication for journey state |
 | Governance | local role and consent checks | verified identity, scoped OAuth, independent policy evaluation |
 | Agents | deterministic fixture plans | LangGraph planning limited to proposals; no authority to approve |
-| Analytics | operation counts | aggregate, consented ClickHouse analytics; OpenTelemetry traces |
+| Analytics | aggregate queue, metrics API and dashboard | aggregate, consented ClickHouse analytics; OpenTelemetry traces |
 | Memory | local expiring records | encrypted stores, deletion contracts and user portability |
 | Gateway | in-process call | authenticated transport, schema validation, limits, version negotiation |
-| Integration | documented boundaries | provider-specific supported APIs and conformance suites |
-| Deployment | Python CLI | independently tested container/Kubernetes release with secret management |
+| Integration | bounded draft and discovery adapters, offline claim review | provider-specific authenticated lifecycle APIs and conformance suites |
+| Deployment | Python CLI, Dockerfile, Compose and Kubernetes templates | validated production release with secret management |
 
 ## Failure semantics
 
@@ -47,3 +47,19 @@ Invalid envelopes, unauthorized operations, missing records and invalid state tr
 ## Scaling and verification plan
 
 Partition future workload by owner and journey. Measure p95/p99 latency, durable queue delay, stale approval rates, budget invariant violations, and duplicate effects under retries. Validate multi-worker concurrency, outbox delivery, backup restore, retention enforcement, access control and external-provider contract behavior before production readiness claims. No distributed benchmark or deployed service is claimed.
+
+
+## 0.2 telemetry extension
+
+```mermaid
+flowchart LR
+  F[Synthetic journey or observed test attempt] --> I[Typed event ingestion]
+  I --> Q[(Durable telemetry queue)]
+  W1[Aggregation worker 1] --> Q
+  W2[Aggregation worker 2] --> Q
+  Q --> M[(Aggregate metric rows)]
+  M --> API[Authenticated read API]
+  API --> D[Journey dashboard]
+```
+
+SQLite local workers serialize updates. PostgreSQL uses transactional row claims with SKIP LOCKED; queue acknowledgement and metric increments commit or roll back together. The dashboard has separate read and ingest tokens and exposes aggregate data only. No operator tokens are shipped and the deployment templates do not open a public endpoint. This pipeline is separate from distributed journey state and is not a claim of exactly-once external effects. See [the deployment guide](../deployment/README.md) and [integration boundary documentation](../integrations/README.md).

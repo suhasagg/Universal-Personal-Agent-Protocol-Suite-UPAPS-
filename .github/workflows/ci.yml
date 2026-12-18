@@ -15,5 +15,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python -m pip install '.[interop]'
       - run: python -m unittest discover -s tests -v
       - run: python -m upaps.demo all
+      - run: node --check upaps/web/dashboard.js
+  postgres-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: upaps_test
+          POSTGRES_USER: upaps_test
+          POSTGRES_PASSWORD: disposable-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U upaps_test -d upaps_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[postgres,interop]'
+      - run: python -m unittest discover -s tests -v
+        env:
+          UPAPS_TEST_POSTGRES_DSN: postgresql://upaps_test:disposable-test-only@127.0.0.1:5432/upaps_test

@@ -4,13 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "upaps-reference"
-version = "0.1.0"
+version = "0.2.0"
 description = "Independent personal agent journey protocol reference implementation"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+interop = ["mcp==1.29.0", "httpx==0.28.1"]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
 [project.scripts]
 upaps-demo = "upaps.demo:main"
+upaps-adapter = "upaps.adapters:main"
+upaps-telemetry = "upaps.telemetry:main"
+upaps-dashboard = "upaps.dashboard:main"
 
 [tool.setuptools.packages.find]
 include = ["upaps*"]
+
+[tool.setuptools.package-data]
+upaps = ["web/*.html", "web/*.css", "web/*.js"]

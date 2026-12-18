@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPAPS | Journey intelligence</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<main>
+<header><span class="brand">UPAPS / OBSERVABILITY</span><h1>Journey intelligence</h1><p>Aggregate protocol operations and processing status. Synthetic or operator-test telemetry only.</p></header>
+<form id="access"><label for="token">Dashboard read token</label><div class="controls"><input id="token" type="password" autocomplete="off" required><button>Load metrics</button></div></form>
+<p id="status" role="status">Enter your read token to view metrics.</p>
+<section class="kpis" aria-label="Key metrics">
+<article><h2>Processed events</h2><strong id="processed">—</strong></article>
+<article><h2>Pending queue</h2><strong id="pending">—</strong></article>
+<article><h2>Successful outcomes</h2><strong id="success">—</strong></article>
+</section>
+<section class="panel"><div class="section-title"><h2>Operations</h2><label>Mode <select id="mode"><option value="all">All</option><option value="fixture">Fixture</option><option value="operator-test">Operator test</option></select></label></div>
+<div id="bars" class="bars"></div></section>
+<section class="panel"><h2>Events by operation and outcome</h2><div class="table-scroll"><table><thead><tr><th>Operation</th><th>Mode</th><th>Outcome</th><th>Count</th><th>Avg. ms</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main>
+</body></html>
