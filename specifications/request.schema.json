@@ -1,0 +1,781 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UPAPS 0.1 request",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "operation",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "operation": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "operation": {
+          "const": "journey.plan"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "goal",
+            "budget_minor",
+            "currency",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "budget_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "trust.register"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "service",
+            "verified"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "trust.check"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "service"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "consent.grant"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "service",
+            "action",
+            "expires_at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "action": {
+              "enum": [
+                "purchase",
+                "read",
+                "book",
+                "cancel"
+              ]
+            },
+            "expires_at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "consent.revoke"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "service",
+            "action"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "action": {
+              "enum": [
+                "purchase",
+                "read",
+                "book",
+                "cancel"
+              ]
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "transaction.propose"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "journey",
+            "service",
+            "amount_minor"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "journey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000000
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "transaction.approve"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "transaction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "transaction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "transaction.cancel"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "transaction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "transaction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "transaction.complete"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "transaction",
+            "receipt"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "transaction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "receipt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "negotiation.compare"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "offers",
+            "budget_minor",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offers": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "required": [
+                  "service",
+                  "amount_minor",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "amount_minor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              }
+            },
+            "budget_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "preference.set"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "key",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "preference.get"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "outcome.verify"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "transaction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "transaction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "subscription.track"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "subscription",
+            "renewal_at",
+            "amount_minor",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "subscription": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "renewal_at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "subscription.cancel"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "subscription"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "subscription": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "collaboration.assign"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "journey",
+            "task",
+            "participant"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "journey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "participant": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "collaboration.finish"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "task"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "feedback.record"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "journey",
+            "rating",
+            "comment"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "journey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "rating": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "comment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "safety.check"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "service",
+            "action"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "action": {
+              "enum": [
+                "purchase",
+                "read",
+                "book",
+                "cancel"
+              ]
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "observability.summary"
+        },
+        "payload": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "memory.put"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "key",
+            "value",
+            "expires_at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "expires_at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "memory.get"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "memory.delete"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "recovery.review"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "transaction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "transaction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "improvement.propose"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "description",
+            "baseline",
+            "candidate"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "baseline": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "candidate": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      },
+      "description": "Local agent or operator"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "improvement.review"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "proposal",
+            "accept"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "proposal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "accept": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "description": "Operator-only"
+    }
+  ]
+}
