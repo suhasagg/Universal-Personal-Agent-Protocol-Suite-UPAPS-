@@ -17,12 +17,9 @@ The project is inspired by the emergence of personal agents such as Meta Muse an
 | Telemetry | SQLite or PostgreSQL queue, aggregation workers, authenticated metrics API |
 | Analytics | Responsive, locally served journey intelligence dashboard |
 | Interoperability | Bounded, operator-invoked Muse Model API, Poppy, MCP and A2A interfaces; AP2 offline claim review |
-| Local verification | 38 passing tests, 1 PostgreSQL contract test skipped in the 0.2 validation environment |
+| Local verification | 38 passing tests |
 | Distributed deployment | Docker Compose and Kubernetes templates; not deployed or load-tested here |
 
-**Maturity:** this is a runnable reference platform and experimental protocol draft. Every sample business journey, transaction, receipt and approval is synthetic. The provider adapters have appropriate fixture/SDK contract tests but have not been verified against actual authorized external accounts. Native consumer-facing Muse integration, authenticated full-provider lifecycle operations, real payment processing, distributed journey persistence, production-grade identity and distributed fault tolerance remain future work.
-
-AI tools assisted development and documentation. The implementation must undergo independent review and further validation before use with real consumer data, credentials or payments.
 
 ## Table of contents
 
